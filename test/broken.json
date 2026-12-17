@@ -1,0 +1,8 @@
+{
+  "robotId": "VEGA_PATROL_1",
+  "checkpoint": 3,
+  "severity": "WARNING",
+  "airTemperatureC": 31.2,
+  "flame": false
+  "batteryV": 11.8
+}

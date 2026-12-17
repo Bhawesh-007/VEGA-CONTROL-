@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/PROJECT_OVERVIEW.md",
+    "docs/ARCHITECTURE.md",
+    "docs/CURRENT_SCOPE.md",
+    "docs/DEVELOPMENT_RULES.md",
+    "docs/WEBSITE_DESIGN.md",
+    "docs/PHASE_PLAN.md"
+  ]
+}

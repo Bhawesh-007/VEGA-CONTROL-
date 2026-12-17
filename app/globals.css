@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+/* Thin dark scrollbars for scrollable panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}

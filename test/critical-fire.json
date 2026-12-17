@@ -1,0 +1,13 @@
+{
+  "robotId": "VEGA_PATROL_1",
+  "checkpoint": 4,
+  "severity": "CRITICAL",
+  "airTemperatureC": 39.4,
+  "humidityPct": 44,
+  "pressureHPa": 1002,
+  "surfaceTemperatureC": 88.2,
+  "gasAdc": 310,
+  "flame": true,
+  "vibrationRms": 2.1,
+  "batteryV": 11.7
+}
