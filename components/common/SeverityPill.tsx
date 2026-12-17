@@ -1,9 +1,15 @@
 import type { Severity } from "@/lib/mock/types";
 
 const SEVERITY_STYLES: Record<Severity, string> = {
-  NORMAL: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-  WARNING: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-  CRITICAL: "border-red-500/30 bg-red-500/10 text-red-400 animate-pulse",
+  NORMAL: "border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-300/90",
+  WARNING: "border-amber-500/25 bg-amber-500/[0.08] text-amber-300",
+  CRITICAL: "border-red-500/25 bg-red-500/[0.08] text-red-300 animate-pulse",
+};
+
+const DOT_STYLES: Record<Severity, string> = {
+  NORMAL: "bg-emerald-400/80",
+  WARNING: "bg-amber-400",
+  CRITICAL: "bg-red-400",
 };
 
 export function SeverityPill({
@@ -15,9 +21,12 @@ export function SeverityPill({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${SEVERITY_STYLES[severity]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] ${SEVERITY_STYLES[severity]} ${className}`}
     >
-      <span className="size-1.5 rounded-full bg-current" />
+      <span
+        className={`size-1 rounded-full ${DOT_STYLES[severity]}`}
+        aria-hidden="true"
+      />
       {severity}
     </span>
   );

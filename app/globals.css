@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", Menlo,
+    monospace;
+}
+
+@theme {
+  --color-canvas: #09090b;
+  --color-panel: #0f0f12;
+  --color-panel-raised: #151518;
+  --color-panel-hover: #19191e;
+  --color-line: rgba(255, 255, 255, 0.07);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
+  --color-ink: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-faint: #71717a;
+}
+
 :root {
   color-scheme: dark;
 }
@@ -10,12 +29,18 @@ body {
 }
 
 body {
-  background-color: #020617;
-  color: #f1f5f9;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-feature-settings: "cv11", "ss01";
 }
 
-/* Thin dark scrollbars for scrollable panels */
+::selection {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--color-ink);
+}
+
+/* Thin neutral scrollbars for scrollable panels */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #334155 transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }

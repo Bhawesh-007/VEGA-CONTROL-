@@ -11,7 +11,7 @@ export function RangeSelector({
     <div
       role="group"
       aria-label="Time range"
-      className="inline-flex rounded-lg border border-slate-800 bg-slate-900/70 p-1"
+      className="inline-flex rounded-lg border border-line bg-panel p-0.5"
     >
       {RANGES.map((range) => {
         const active = range.key === value;
@@ -21,10 +21,10 @@ export function RangeSelector({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(range.key)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+            className={`rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/25 ${
               active
-                ? "bg-cyan-500/15 text-cyan-300 ring-1 ring-inset ring-cyan-500/30"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-white/[0.08] text-ink"
+                : "text-faint hover:text-muted"
             }`}
           >
             {range.label}

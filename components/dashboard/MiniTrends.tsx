@@ -26,90 +26,79 @@ interface TrendPoint {
 type TrendKey = "surfaceTemperatureC" | "gasAdc" | "vibrationRms";
 
 interface TrendBlockProps {
-  id: string;
   title: string;
   sensor: string;
   value: string;
   unit: string;
   dataKey: TrendKey;
-  color: string;
   data: TrendPoint[];
-  limits: Array<{ value: number; label: string; color: string }>;
+  limits: Array<{ value: number; label: string; color: string; dy?: number }>;
 }
 
 function TrendBlock({
-  id,
   title,
   sensor,
   value,
   unit,
   dataKey,
-  color,
   data,
   limits,
 }: TrendBlockProps) {
-  const gradientId = `trend-${id}`;
-
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
-            className="size-2 shrink-0 rounded-full"
-            style={{ backgroundColor: color }}
+            className="h-px w-2.5 shrink-0 bg-zinc-500"
             aria-hidden="true"
           />
-          <span className="truncate text-xs font-medium text-slate-200">
+          <span className="truncate text-xs font-medium text-zinc-200">
             {title}
           </span>
-          <span className="hidden truncate text-[11px] text-slate-500 sm:inline">
-            · {sensor}
+          <span className="hidden truncate font-mono text-[10px] uppercase tracking-[0.08em] text-faint sm:inline">
+            {sensor}
           </span>
         </div>
-        <span className="shrink-0 font-mono text-xs tabular-nums text-slate-300">
-          {value} <span className="text-slate-500">{unit}</span>
+        <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-200">
+          {value} <span className="text-faint">{unit}</span>
         </span>
       </div>
 
-      <div className="mt-1 h-24 w-full">
+      <div className="mt-2 h-[104px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
             margin={{ top: 6, right: 8, bottom: 0, left: -16 }}
           >
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={color} stopOpacity={0.3} />
-                <stop offset="95%" stopColor={color} stopOpacity={0} />
-              </linearGradient>
-            </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#1e293b"
+              stroke="rgba(255,255,255,0.06)"
               vertical={false}
             />
             <XAxis
               dataKey="time"
-              tick={{ fill: "#64748b", fontSize: 10 }}
+              tick={{ fill: "#71717a", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               minTickGap={28}
             />
             <YAxis
-              tick={{ fill: "#64748b", fontSize: 10 }}
+              tick={{ fill: "#71717a", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               width={40}
             />
             <Tooltip
+              cursor={{ stroke: "rgba(255,255,255,0.14)", strokeDasharray: "3 3" }}
               contentStyle={{
-                backgroundColor: "#0f172a",
-                border: "1px solid #334155",
-                borderRadius: 8,
+                backgroundColor: "#151518",
+                border: "1px solid rgba(255,255,255,0.12)",
+                borderRadius: 10,
                 fontSize: 11,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
               }}
-              labelStyle={{ color: "#94a3b8" }}
-              itemStyle={{ color: "#e2e8f0" }}
+              labelStyle={{ color: "#a1a1aa" }}
+              itemStyle={{ color: "#e4e4e7" }}
               labelFormatter={(_, payload) => {
                 const point = payload?.[0]?.payload as
                   | TrendPoint
@@ -124,24 +113,27 @@ function TrendBlock({
                 y={limit.value}
                 stroke={limit.color}
                 strokeDasharray="4 4"
+                strokeOpacity={0.75}
                 ifOverflow="extendDomain"
                 label={{
                   value: limit.label,
                   position: "insideTopRight",
                   fill: limit.color,
                   fontSize: 9,
+                  dy: limit.dy,
                 }}
               />
             ))}
             <Area
               type="monotone"
               dataKey={dataKey}
-              stroke={color}
-              strokeWidth={2}
-              fill={`url(#${gradientId})`}
+              stroke="#e4e4e7"
+              strokeWidth={1.5}
+              fill="#e4e4e7"
+              fillOpacity={0.06}
               isAnimationActive={false}
               dot={false}
-              activeDot={{ r: 3 }}
+              activeDot={{ r: 3, fill: "#fafafa", stroke: "#0f0f12" }}
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -153,9 +145,9 @@ function TrendBlock({
 export function MiniTrends({ history }: { history: Reading[] }) {
   if (history.length === 0) {
     return (
-      <section className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-4 sm:p-5">
-        <h2 className="text-sm font-semibold text-slate-100">Recent trends</h2>
-        <p className="mt-2 text-xs text-slate-500">No history yet.</p>
+      <section className="rounded-xl border border-line bg-panel p-4 sm:p-5">
+        <h2 className="text-[13px] font-medium text-ink">Recent trends</h2>
+        <p className="mt-2 text-[11px] text-faint">No history yet.</p>
       </section>
     );
   }
@@ -170,81 +162,76 @@ export function MiniTrends({ history }: { history: Reading[] }) {
   }));
 
   return (
-    <section className="h-full rounded-xl border border-slate-800/80 bg-slate-900/60 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-100">
-            Recent trends
-          </h2>
-          <p className="text-[11px] text-slate-500">
-            Last {history.length} visits to {getCheckpointName(latest.checkpoint)}{" "}
-            (CP {latest.checkpoint}) · dashed lines = thresholds
-          </p>
-        </div>
+    <section className="flex h-full flex-col rounded-xl border border-line bg-panel p-4 sm:p-5">
+      <div>
+        <h2 className="text-[13px] font-medium text-ink">Recent trends</h2>
+        <p className="mt-0.5 text-[11px] text-faint">
+          Last {history.length} visits to {getCheckpointName(latest.checkpoint)}{" "}
+          (CP {latest.checkpoint}) · dashed lines = thresholds
+        </p>
       </div>
 
-      <div className="mt-4 space-y-4 divide-y divide-slate-800/70">
+      <div className="mt-4 flex-1 space-y-4 divide-y divide-line">
         <TrendBlock
-          id="surface"
           title="Surface temperature"
           sensor="MLX90614"
           value={latest.surfaceTemperatureC.toFixed(1)}
           unit="°C"
           dataKey="surfaceTemperatureC"
-          color="#fb923c"
           data={data}
           limits={[
             {
               value: THRESHOLDS.surfaceTemp.warning,
               label: "Warn",
               color: "#f59e0b",
+              dy: 10,
             },
             {
               value: THRESHOLDS.surfaceTemp.critical,
               label: "Crit",
               color: "#ef4444",
+              dy: -5,
             },
           ]}
         />
         <div className="pt-4">
           <TrendBlock
-            id="gas"
             title="Gas / smoke"
             sensor="MQ-2"
             value={`${latest.gasAdc}`}
             unit="ADC"
             dataKey="gasAdc"
-            color="#fbbf24"
             data={data}
             limits={[
               {
                 value: THRESHOLDS.gasAdc.warning,
                 label: "Warn",
                 color: "#f59e0b",
+                dy: 10,
               },
               {
                 value: THRESHOLDS.gasAdc.critical,
                 label: "Crit",
                 color: "#ef4444",
+                dy: -5,
               },
             ]}
           />
         </div>
         <div className="pt-4">
           <TrendBlock
-            id="vibration"
             title="Vibration"
             sensor="MPU6050"
             value={latest.vibrationRms.toFixed(2)}
             unit="RMS"
             dataKey="vibrationRms"
-            color="#c084fc"
             data={data}
             limits={[
               {
                 value: THRESHOLDS.vibrationRms.warning,
                 label: "Warn",
                 color: "#f59e0b",
+                dy: -5,
               },
             ]}
           />

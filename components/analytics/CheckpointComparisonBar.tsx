@@ -28,36 +28,40 @@ export function CheckpointComparisonBar({
   );
 
   return (
-    <section className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
+    <section className="rounded-xl border border-line bg-panel p-4 sm:p-5">
       <div>
-        <h2 className="text-sm font-semibold tracking-wide text-slate-200">
+        <h2 className="text-[13px] font-medium text-ink">
           Avg {metric.shortLabel.toLowerCase()} by checkpoint
         </h2>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-[11px] text-faint">
           {metric.sensor} · mean {metric.label.toLowerCase()} ({metric.unit}) per station
         </p>
       </div>
 
-      <div className="mt-2 h-[240px] w-full">
+      <div className="mt-3 h-[300px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
-            <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="shortName"
-              tick={{ fill: "#64748b", fontSize: 10 }}
-              axisLine={{ stroke: "#1e293b" }}
+              tick={{ fill: "#71717a", fontSize: 10 }}
+              axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
               tickLine={false}
               interval={0}
+              angle={-28}
+              textAnchor="end"
+              height={50}
+              tickMargin={8}
             />
             <YAxis
               tickFormatter={(value: number) => formatNumber(value, metric.decimals)}
-              tick={{ fill: "#64748b", fontSize: 11 }}
+              tick={{ fill: "#71717a", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
-              width={56}
+              width={52}
             />
             <Tooltip
-              cursor={{ fill: "rgba(30, 41, 59, 0.5)" }}
+              cursor={{ fill: "rgba(255,255,255,0.03)" }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
                 const entry = payload[0]?.payload as {
@@ -65,13 +69,13 @@ export function CheckpointComparisonBar({
                   value: number;
                 };
                 return (
-                  <div className="rounded-lg border border-slate-700 bg-slate-950/95 px-3 py-2 text-xs shadow-xl">
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                  <div className="rounded-lg border border-line-strong bg-panel-raised px-3 py-2 text-xs shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-faint">
                       {entry.name}
                     </p>
-                    <p className="mt-1 font-mono text-sm font-semibold text-slate-100">
+                    <p className="mt-1 font-mono text-sm font-semibold text-ink">
                       {formatNumber(entry.value, metric.decimals)}{" "}
-                      <span className="text-slate-400">{metric.unit}</span>
+                      <span className="font-normal text-faint">{metric.unit}</span>
                     </p>
                   </div>
                 );
@@ -79,9 +83,9 @@ export function CheckpointComparisonBar({
             />
             <Bar
               dataKey="value"
-              fill="#22d3ee"
-              fillOpacity={0.8}
-              radius={[4, 4, 0, 0]}
+              fill="#d4d4d8"
+              fillOpacity={0.85}
+              radius={[3, 3, 0, 0]}
               isAnimationActive={false}
             />
           </BarChart>

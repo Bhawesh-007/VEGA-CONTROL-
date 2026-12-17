@@ -2,6 +2,9 @@ import { BatteryMedium, Bot, MapPin } from "lucide-react";
 import { batteryPercent } from "@/lib/format";
 import { getCheckpointName } from "@/lib/mock/checkpoints";
 
+const CHIP =
+  "inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 py-1 text-[11px] text-muted";
+
 export function RobotStatusPill({
   robotId,
   checkpoint,
@@ -14,25 +17,27 @@ export function RobotStatusPill({
   const pct = batteryPercent(batteryV);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-medium text-emerald-400">
-        <span className="relative flex size-2" aria-hidden="true">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-          <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <span className={`${CHIP} border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-300/90`}>
+        <span className="relative flex size-1.5" aria-hidden="true">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+          <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
         </span>
         Online
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/60 px-2.5 py-1 text-slate-300">
-        <Bot className="size-3.5 text-cyan-400" aria-hidden="true" />
-        <span className="font-mono">{robotId}</span>
+      <span className={CHIP}>
+        <Bot className="size-3 text-faint" aria-hidden="true" />
+        <span className="font-mono text-[10px] tracking-wide">{robotId}</span>
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/60 px-2.5 py-1 text-slate-300">
-        <MapPin className="size-3.5 text-amber-400" aria-hidden="true" />
+      <span className={CHIP}>
+        <MapPin className="size-3 text-faint" aria-hidden="true" />
         CP {checkpoint} · {getCheckpointName(checkpoint)}
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/60 px-2.5 py-1 text-slate-300">
-        <BatteryMedium className="size-3.5 text-emerald-400" aria-hidden="true" />
-        {batteryV.toFixed(1)} V · {pct}%
+      <span className={CHIP}>
+        <BatteryMedium className="size-3 text-faint" aria-hidden="true" />
+        <span className="font-mono text-[10px] tabular-nums">
+          {batteryV.toFixed(2)} V · {pct}%
+        </span>
       </span>
     </div>
   );

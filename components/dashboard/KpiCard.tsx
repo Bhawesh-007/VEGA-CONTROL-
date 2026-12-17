@@ -18,15 +18,20 @@ export interface KpiCardProps {
   value: string;
   unit?: string;
   icon: LucideIcon;
-  iconClass: string;
   spark: number[];
-  sparkColor: string;
   severity: Severity;
   delta?: KpiDelta | null;
   highlight?: boolean;
   batteryPct?: number | null;
   criticalValue?: boolean;
 }
+
+/** Chrome stays monochrome; the sparkline only picks up hue for abnormal state. */
+const SPARK_STROKE: Record<Severity, string> = {
+  NORMAL: "#8b8b95",
+  WARNING: "#fbbf24",
+  CRITICAL: "#f87171",
+};
 
 export function KpiCard({
   id,
@@ -35,9 +40,7 @@ export function KpiCard({
   value,
   unit,
   icon: Icon,
-  iconClass,
   spark,
-  sparkColor,
   severity,
   delta,
   highlight = false,
@@ -56,64 +59,66 @@ export function KpiCard({
   return (
     <article
       id={`kpi-${id}`}
-      className={`relative flex flex-col rounded-xl border bg-slate-900/60 p-4 transition-all duration-300 ${
+      className={`relative flex flex-col rounded-xl border bg-panel p-4 transition-colors duration-200 sm:p-[18px] ${
         highlight
-          ? "border-sky-400/70 ring-2 ring-sky-400/40"
-          : "border-slate-800/80 hover:border-slate-700"
+          ? "border-white/25 bg-panel-raised ring-1 ring-white/10"
+          : "border-line hover:border-line-strong"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${iconClass}`}
-          >
-            <Icon className="size-[18px]" aria-hidden="true" />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-panel-raised text-muted">
+            <Icon className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-slate-200">
+            <p className="truncate text-[13px] font-medium leading-tight text-ink">
               {label}
             </p>
-            <p className="truncate text-[11px] text-slate-500">{sensor}</p>
+            <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-[0.1em] leading-none text-faint">
+              {sensor}
+            </p>
           </div>
         </div>
-        <SeverityPill severity={severity} />
+        <SeverityPill severity={severity} className="shrink-0" />
       </div>
 
-      <div className="mt-4 flex items-end gap-1.5">
+      <div className="mt-4 flex items-baseline gap-1.5 sm:mt-5">
         <span
-          className={`text-3xl font-semibold leading-none tracking-tight tabular-nums ${
-            criticalValue ? "text-red-400" : "text-slate-50"
+          className={`text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${
+            criticalValue ? "text-red-300" : "text-ink"
           }`}
         >
           {value}
         </span>
-        {unit ? <span className="mb-0.5 text-sm text-slate-400">{unit}</span> : null}
+        {unit ? (
+          <span className="text-xs font-normal text-faint">{unit}</span>
+        ) : null}
       </div>
 
       {delta && DeltaIcon ? (
-        <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
-          <DeltaIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        <p className="mt-2 flex items-center gap-1 text-[11px] text-faint">
+          <DeltaIcon className="size-3 shrink-0" aria-hidden="true" />
           {delta.formatted}
         </p>
       ) : (
-        <p className="mt-1.5 text-[11px] text-slate-500">Current reading</p>
+        <p className="mt-2 text-[11px] text-faint">Current reading</p>
       )}
 
       {typeof batteryPct === "number" ? (
-        <div className="mt-2">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-2.5">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
-              className="h-full rounded-full bg-emerald-400"
+              className="h-full rounded-full bg-emerald-400/80"
               style={{ width: `${batteryPct}%` }}
             />
           </div>
-          <p className="mt-1 text-[10px] text-slate-500">
+          <p className="mt-1.5 font-mono text-[10px] text-faint">
             ≈ {batteryPct}% · 3S pack
           </p>
         </div>
       ) : null}
 
-      <div className="mt-3 h-10 w-full">
+      <div className="mt-4 h-9 w-full">
         {sparkData.length > 1 ? (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
@@ -123,15 +128,15 @@ export function KpiCard({
               <Line
                 type="monotone"
                 dataKey="v"
-                stroke={sparkColor}
-                strokeWidth={2}
+                stroke={SPARK_STROKE[severity]}
+                strokeWidth={1.5}
                 dot={false}
                 isAnimationActive={false}
               />
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="flex h-full items-center text-[10px] text-slate-600">
+          <div className="flex h-full items-center text-[10px] text-faint">
             No history yet
           </div>
         )}

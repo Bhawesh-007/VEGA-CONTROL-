@@ -32,6 +32,9 @@ const HEADERS: Array<{ label: string; title: string }> = [
   { label: "Severity", title: "Overall reading severity" },
 ];
 
+const NUMERIC_CELL =
+  "whitespace-nowrap px-3 py-2.5 font-mono text-[11px] tabular-nums text-zinc-300";
+
 export function HistoryTable({
   readings,
   filter,
@@ -48,13 +51,11 @@ export function HistoryTable({
   const rows = readings.slice(start, start + PAGE_SIZE);
 
   return (
-    <section className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
+    <section className="rounded-xl border border-line bg-panel p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold tracking-wide text-slate-200">
-            Reading history
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h2 className="text-[13px] font-medium text-ink">Reading history</h2>
+          <p className="mt-0.5 text-[11px] text-faint">
             Newest first · {readings.length} {readings.length === 1 ? "reading" : "readings"}
             {filter ? " matching the heatmap filter" : " in the selected range"}
           </p>
@@ -64,17 +65,17 @@ export function HistoryTable({
             type="button"
             onClick={onClearFilter}
             title="Clear heatmap filter"
-            className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:border-cyan-400/50 hover:bg-cyan-500/15"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
           >
-            <Filter className="size-3" />
+            <Filter className="size-3 text-faint" aria-hidden="true" />
             {checkpointName(filter.checkpoint)} · {formatHour(filter.hour)} UTC
-            <X className="size-3 text-cyan-400/70" />
+            <X className="size-3 text-faint" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
       {readings.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800">
+        <div className="rounded-lg border border-dashed border-line">
           <EmptyState
             icon={History}
             title="No readings match the current filter"
@@ -85,7 +86,7 @@ export function HistoryTable({
               <button
                 type="button"
                 onClick={onClearFilter}
-                className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition hover:border-slate-600 hover:text-slate-100"
+                className="rounded-md border border-line bg-panel-raised px-3 py-1.5 text-[11px] text-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
               >
                 Clear filter
               </button>
@@ -94,9 +95,9 @@ export function HistoryTable({
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-slate-800">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="w-full min-w-[1040px] text-left text-xs">
-              <thead className="bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-panel-raised font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
                 <tr>
                   {HEADERS.map((header) => (
                     <th
@@ -110,52 +111,52 @@ export function HistoryTable({
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-line">
                 {rows.map((reading) => (
                   <tr
                     key={reading.id}
-                    className="border-t border-slate-800/70 transition-colors hover:bg-slate-800/30"
+                    className="transition-colors hover:bg-white/[0.025]"
                   >
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] tabular-nums text-faint">
                       {formatDateTime(reading.timestamp)}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5">
-                      <span className="text-slate-200">
+                      <span className="text-muted">
                         {checkpointName(reading.checkpoint)}
                       </span>
-                      <span className="ml-1.5 font-mono text-[10px] text-slate-600">
+                      <span className="ml-1.5 font-mono text-[10px] text-faint">
                         CP{reading.checkpoint}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className={NUMERIC_CELL}>
                       {formatNumber(reading.airTemperatureC, 1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className={NUMERIC_CELL}>
                       {formatNumber(reading.humidityPct, 0)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className={NUMERIC_CELL}>
                       {formatNumber(reading.pressureHPa, 0)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className={NUMERIC_CELL}>
                       {formatNumber(reading.surfaceTemperatureC, 1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className={NUMERIC_CELL}>
                       {formatNumber(reading.gasAdc, 0)}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5">
                       {reading.flame ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-red-500/10 px-1.5 py-0.5 font-semibold text-red-400 ring-1 ring-inset ring-red-500/30">
-                          <Flame className="size-3" />
+                        <span className="inline-flex items-center gap-1 rounded border border-red-500/25 bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-300">
+                          <Flame className="size-3" aria-hidden="true" />
                           YES
                         </span>
                       ) : (
-                        <span className="font-mono text-slate-600">NO</span>
+                        <span className="font-mono text-[11px] text-faint">NO</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className={NUMERIC_CELL}>
                       {formatNumber(reading.vibrationRms, 2)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className={NUMERIC_CELL}>
                       {formatNumber(reading.batteryV, 2)}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5">
@@ -167,7 +168,7 @@ export function HistoryTable({
             </table>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-faint">
             <span className="font-mono tabular-nums">
               Showing {start + 1}–{Math.min(start + PAGE_SIZE, readings.length)} of{" "}
               {readings.length}
@@ -177,22 +178,22 @@ export function HistoryTable({
                 type="button"
                 onClick={() => setPage(Math.max(0, safePage - 1))}
                 disabled={safePage === 0}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-slate-700 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-md border border-line bg-panel-raised px-2.5 py-1.5 text-[11px] text-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-35"
               >
-                <ChevronLeft className="size-3.5" />
+                <ChevronLeft className="size-3.5" aria-hidden="true" />
                 Prev
               </button>
-              <span className="font-mono tabular-nums text-slate-400">
+              <span className="font-mono tabular-nums text-faint">
                 {safePage + 1} / {pageCount}
               </span>
               <button
                 type="button"
                 onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))}
                 disabled={safePage >= pageCount - 1}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-slate-700 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-md border border-line bg-panel-raised px-2.5 py-1.5 text-[11px] text-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 Next
-                <ChevronRight className="size-3.5" />
+                <ChevronRight className="size-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>

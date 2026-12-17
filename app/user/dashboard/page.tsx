@@ -47,7 +47,7 @@ type NumericField =
   | "batteryV";
 
 const current = latestReading;
-const checkpointName = getCheckpointName(current.checkpoint);
+const currentCheckpointName = getCheckpointName(current.checkpoint);
 const checkpointHistory = readingsAtCheckpoint(current.checkpoint, 12);
 const previous =
   checkpointHistory.length > 1
@@ -57,8 +57,8 @@ const alerts = getActiveAlerts(current);
 
 const bannerMessage =
   current.severity === "NORMAL"
-    ? `All sensors are within normal range at ${checkpointName} (CP ${current.checkpoint}).`
-    : `${checkpointName} (CP ${current.checkpoint}) — ${alerts
+    ? `All sensors are within normal range at ${currentCheckpointName} (CP ${current.checkpoint}).`
+    : `${currentCheckpointName} (CP ${current.checkpoint}) — ${alerts
         .map((alert) => alert.message)
         .join(" · ")}`;
 
@@ -99,14 +99,12 @@ export default function DashboardPage() {
   const cards: KpiCardProps[] = [
     {
       id: "airTemperatureC",
-      label: "Air Temperature",
+      label: "Air temperature",
       sensor: "BME280",
       value: current.airTemperatureC.toFixed(1),
       unit: "°C",
       icon: Thermometer,
-      iconClass: "bg-cyan-500/10 text-cyan-400",
       spark: sparkSeries("airTemperatureC"),
-      sparkColor: "#22d3ee",
       severity: "NORMAL",
       delta: makeDelta("airTemperatureC", 1, "°C"),
     },
@@ -117,9 +115,7 @@ export default function DashboardPage() {
       value: `${Math.round(current.humidityPct)}`,
       unit: "%",
       icon: Droplets,
-      iconClass: "bg-sky-500/10 text-sky-400",
       spark: sparkSeries("humidityPct"),
-      sparkColor: "#38bdf8",
       severity: "NORMAL",
       delta: makeDelta("humidityPct", 0, "%"),
     },
@@ -130,35 +126,29 @@ export default function DashboardPage() {
       value: `${Math.round(current.pressureHPa)}`,
       unit: "hPa",
       icon: Gauge,
-      iconClass: "bg-violet-500/10 text-violet-400",
       spark: sparkSeries("pressureHPa"),
-      sparkColor: "#a78bfa",
       severity: "NORMAL",
       delta: makeDelta("pressureHPa", 0, "hPa"),
     },
     {
       id: "surfaceTemperatureC",
-      label: "Surface Temperature",
+      label: "Surface temperature",
       sensor: "MLX90614",
       value: current.surfaceTemperatureC.toFixed(1),
       unit: "°C",
       icon: ThermometerSun,
-      iconClass: "bg-orange-500/10 text-orange-400",
       spark: sparkSeries("surfaceTemperatureC"),
-      sparkColor: "#fb923c",
       severity: surfaceTempSeverity(current.surfaceTemperatureC),
       delta: makeDelta("surfaceTemperatureC", 1, "°C"),
     },
     {
       id: "gasAdc",
-      label: "Gas / Smoke",
+      label: "Gas / smoke",
       sensor: "MQ-2",
       value: `${Math.round(current.gasAdc)}`,
       unit: "ADC",
       icon: Wind,
-      iconClass: "bg-amber-500/10 text-amber-400",
       spark: sparkSeries("gasAdc"),
-      sparkColor: "#fbbf24",
       severity: gasSeverity(current.gasAdc),
       delta: makeDelta("gasAdc", 0, "ADC"),
     },
@@ -168,9 +158,7 @@ export default function DashboardPage() {
       sensor: "IR flame sensor",
       value: current.flame ? "YES" : "NO",
       icon: FlameKindling,
-      iconClass: "bg-red-500/10 text-red-400",
       spark: checkpointHistory.map((reading) => (reading.flame ? 1 : 0)),
-      sparkColor: "#f87171",
       severity: flameSeverity(current.flame),
       delta: null,
       criticalValue: current.flame,
@@ -182,9 +170,7 @@ export default function DashboardPage() {
       value: current.vibrationRms.toFixed(2),
       unit: "RMS",
       icon: Activity,
-      iconClass: "bg-purple-500/10 text-purple-400",
       spark: sparkSeries("vibrationRms"),
-      sparkColor: "#c084fc",
       severity: vibrationSeverity(current.vibrationRms),
       delta: makeDelta("vibrationRms", 2, "RMS"),
     },
@@ -195,9 +181,7 @@ export default function DashboardPage() {
       value: current.batteryV.toFixed(1),
       unit: "V",
       icon: BatteryMedium,
-      iconClass: "bg-emerald-500/10 text-emerald-400",
       spark: sparkSeries("batteryV"),
-      sparkColor: "#34d399",
       severity: "NORMAL",
       delta: makeDelta("batteryV", 2, "V"),
       batteryPct: batteryPercent(current.batteryV),
@@ -205,23 +189,32 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <SeverityBanner
-        severity={current.severity}
-        message={bannerMessage}
-        meta={`Last reading ${formatTimeUTC(current.timestamp)} UTC`}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
+            Live inspection
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink">
+            Dashboard
+          </h1>
+          <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted">
+            Latest checkpoint reading across all sensors, alerts and navigation
+            state.
+          </p>
+        </div>
         <RobotStatusPill
           robotId={current.robotId}
           checkpoint={current.checkpoint}
           batteryV={current.batteryV}
         />
-        <p className="text-[11px] text-slate-500">
-          Latest reading from <span className="text-slate-400">Mock data</span>
-        </p>
       </div>
+
+      <SeverityBanner
+        severity={current.severity}
+        message={bannerMessage}
+        meta={`Last reading ${formatTimeUTC(current.timestamp)} UTC`}
+      />
 
       <KpiGrid cards={cards} highlightedId={highlighted} />
 

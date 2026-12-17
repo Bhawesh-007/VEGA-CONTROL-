@@ -66,16 +66,16 @@ export function SoundToggle({ severity }: { severity: Severity }) {
       title={
         enabled ? "Critical alarm sound on" : "Critical alarm sound off"
       }
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
         enabled
-          ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/15"
-          : "border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+          ? "border-white/20 bg-white/[0.08] text-ink"
+          : "border-line bg-panel text-muted hover:border-line-strong hover:text-ink"
       }`}
     >
       {enabled ? (
         <Volume2 className="size-3.5" aria-hidden="true" />
       ) : (
-        <VolumeX className="size-3.5" aria-hidden="true" />
+        <VolumeX className="size-3.5 text-faint" aria-hidden="true" />
       )}
       <span className="hidden lg:inline">Alarm</span>
     </button>

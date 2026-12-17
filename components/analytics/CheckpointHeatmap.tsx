@@ -17,7 +17,7 @@ type HeatmapMetric = (typeof HEATMAP_METRICS)[number];
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 const HEAT_STOPS: Array<{ at: number; rgb: [number, number, number] }> = [
-  { at: 0, rgb: [22, 78, 99] },
+  { at: 0, rgb: [63, 63, 70] },
   { at: 0.6, rgb: [245, 158, 11] },
   { at: 1, rgb: [239, 68, 68] },
 ];
@@ -74,13 +74,11 @@ export function CheckpointHeatmap({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5">
+    <section className="rounded-xl border border-line bg-panel p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold tracking-wide text-slate-200">
-            Checkpoint heatmap
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h2 className="text-[13px] font-medium text-ink">Checkpoint heatmap</h2>
+          <p className="mt-0.5 text-[11px] text-faint">
             {metric.sensor} · average {metric.label.toLowerCase()} by checkpoint × hour (UTC)
             · click a cell to filter the history table
           </p>
@@ -88,7 +86,7 @@ export function CheckpointHeatmap({
         <div
           role="group"
           aria-label="Heatmap metric"
-          className="inline-flex rounded-lg border border-slate-800 bg-slate-950/60 p-1"
+          className="inline-flex rounded-lg border border-line bg-canvas p-0.5"
         >
           {HEATMAP_METRICS.map((option) => {
             const active = option === metricKey;
@@ -99,10 +97,10 @@ export function CheckpointHeatmap({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMetricKey(option)}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/25 ${
                   active
-                    ? "bg-cyan-500/15 text-cyan-300 ring-1 ring-inset ring-cyan-500/30"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-white/[0.08] text-ink"
+                    : "text-faint hover:text-muted"
                 }`}
               >
                 {definition.shortLabel}
@@ -119,7 +117,7 @@ export function CheckpointHeatmap({
             {HOURS.map((hour) => (
               <div
                 key={hour}
-                className="pb-1 text-center font-mono text-[9px] text-slate-600"
+                className="pb-1.5 text-center font-mono text-[9px] text-faint"
               >
                 {hour % 3 === 0 ? formatHour(hour) : ""}
               </div>
@@ -127,7 +125,7 @@ export function CheckpointHeatmap({
 
             {CHECKPOINTS.map((checkpoint, row) => (
               <Fragment key={checkpoint.id}>
-                <div className="flex items-center pr-2 text-[11px] font-medium text-slate-400">
+                <div className="flex items-center pr-2 text-[11px] font-medium text-muted">
                   {checkpoint.shortName}
                 </div>
                 {HOURS.map((hour) => {
@@ -157,11 +155,11 @@ export function CheckpointHeatmap({
                       onClick={() => handleCellClick(checkpoint.id, hour)}
                       className={`aspect-square min-h-4 rounded-[3px] border transition ${
                         cell.value == null
-                          ? "cursor-default border-slate-800/70 bg-slate-900/30"
-                          : "border-transparent hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-400"
+                          ? "cursor-default border-line bg-white/[0.025]"
+                          : "border-transparent hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-300"
                       } ${
                         isSelected
-                          ? "ring-2 ring-white ring-offset-1 ring-offset-slate-900"
+                          ? "ring-2 ring-zinc-100 ring-offset-1 ring-offset-panel"
                           : ""
                       }`}
                       style={
@@ -178,19 +176,19 @@ export function CheckpointHeatmap({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-        <span className="font-mono text-slate-400">
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-[10px] text-faint">
+        <span className="font-mono tabular-nums text-muted">
           {formatNumber(min, metric.decimals)} {metric.unit}
         </span>
         <span
           aria-hidden="true"
-          className="h-2 w-40 rounded-full"
+          className="h-2 w-40 rounded-sm"
           style={{
             background:
-              "linear-gradient(90deg, rgb(22 78 99) 0%, rgb(245 158 11) 60%, rgb(239 68 68) 100%)",
+              "linear-gradient(90deg, rgb(63 63 70) 0%, rgb(245 158 11) 60%, rgb(239 68 68) 100%)",
           }}
         />
-        <span className="font-mono text-slate-400">
+        <span className="font-mono tabular-nums text-muted">
           {formatNumber(max, metric.decimals)} {metric.unit}
         </span>
         <span className="ml-auto">Hours shown in UTC · darker cells = fewer / no readings</span>

@@ -49,18 +49,18 @@ export function AnalyticsView() {
     : rangeLabel(range);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-400">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
             Historic analysis
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-100">
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink">
             Analytics
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
-            7 days of mock patrol readings across all six checkpoints. Every chart
-            below follows the selected time range.
+          <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted">
+            Seven days of mock patrol readings across all six checkpoints. Every
+            chart below follows the selected time range.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -77,7 +77,7 @@ export function AnalyticsView() {
         onMetricChange={setMetric}
       />
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SeverityDonut readings={rangeReadings} />
         <CheckpointComparisonBar readings={rangeReadings} metricKey={metric} />
       </div>
@@ -97,7 +97,7 @@ export function AnalyticsView() {
         onClearFilter={() => setHeatmapCell(null)}
       />
 
-      <p className="pb-2 text-center text-[11px] text-slate-600">
+      <p className="pb-2 text-center font-mono text-[10px] tracking-wide text-faint">
         VEGA-Patrol analytics · deterministic mock dataset anchored at 17 Dec 2026,
         09:00 UTC · no hardware connected
       </p>

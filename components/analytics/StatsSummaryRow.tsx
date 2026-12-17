@@ -10,7 +10,7 @@ interface Stat {
   unit: string;
   hint: string;
   icon: LucideIcon;
-  accent: string;
+  alert?: boolean;
 }
 
 export function StatsSummaryRow({ readings }: { readings: Reading[] }) {
@@ -26,7 +26,6 @@ export function StatsSummaryRow({ readings }: { readings: Reading[] }) {
       unit: "°C",
       hint: "MLX90614 · mean across range",
       icon: Thermometer,
-      accent: "bg-cyan-500/10 text-cyan-400 ring-cyan-500/20",
     },
     {
       label: "Peak gas / smoke",
@@ -34,7 +33,6 @@ export function StatsSummaryRow({ readings }: { readings: Reading[] }) {
       unit: "ADC",
       hint: "MQ-2 · highest raw reading",
       icon: Gauge,
-      accent: "bg-amber-500/10 text-amber-400 ring-amber-500/20",
     },
     {
       label: "Critical events",
@@ -45,10 +43,7 @@ export function StatsSummaryRow({ readings }: { readings: Reading[] }) {
           ? "Flagged CRITICAL in this range"
           : "No critical flags in this range",
       icon: ShieldAlert,
-      accent:
-        counts.CRITICAL > 0
-          ? "bg-red-500/10 text-red-400 ring-red-500/20"
-          : "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
+      alert: counts.CRITICAL > 0,
     },
     {
       label: "Readings in range",
@@ -56,36 +51,39 @@ export function StatsSummaryRow({ readings }: { readings: Reading[] }) {
       unit: "total",
       hint: "6 checkpoints · mock patrol",
       icon: Database,
-      accent: "bg-slate-500/10 text-slate-300 ring-slate-500/20",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
       {stats.map((stat) => {
         const Icon = stat.icon;
         return (
           <div
             key={stat.label}
-            className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4"
+            className="rounded-xl border border-line bg-panel p-4 sm:p-[18px]"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
                 {stat.label}
               </p>
               <span
-                className={`flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ${stat.accent}`}
+                className={`flex size-7 shrink-0 items-center justify-center rounded-lg border ${
+                  stat.alert
+                    ? "border-red-500/25 bg-red-500/10 text-red-400"
+                    : "border-line bg-panel-raised text-muted"
+                }`}
               >
-                <Icon className="size-3.5" />
+                <Icon className="size-3.5" aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-2 flex items-baseline gap-1.5 font-mono">
-              <span className="text-2xl font-semibold tabular-nums text-slate-100">
+            <p className="mt-4 flex items-baseline gap-1.5">
+              <span className="text-[26px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-ink">
                 {stat.value}
               </span>
-              <span className="text-xs text-slate-500">{stat.unit}</span>
+              <span className="text-[11px] text-faint">{stat.unit}</span>
             </p>
-            <p className="mt-1 text-[11px] text-slate-500">{stat.hint}</p>
+            <p className="mt-2 text-[11px] text-faint">{stat.hint}</p>
           </div>
         );
       })}
